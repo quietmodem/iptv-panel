@@ -22,7 +22,7 @@ import urllib.request
 
 from flask import Flask, redirect, render_template_string, request, session, url_for
 
-VERSION = "2.1"
+VERSION = "2.2"
 # 数据目录: 镜像部署时 PANEL_DATA_DIR=/data (挂载卷), 本地运行默认脚本所在目录
 BASE_DIR = os.environ.get("PANEL_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
 os.makedirs(BASE_DIR, exist_ok=True)
@@ -62,7 +62,9 @@ def _load_or_create_secret(filename: str, env_name: str, gen) -> str:
     return val
 
 
-AUTH_PASSWORD = _load_or_create_secret(
+# PANEL_PASSWORD=none 表示免登录 (仅限局域网, 切勿公网暴露)
+AUTH_DISABLED = os.environ.get("PANEL_PASSWORD", "").strip().lower() in ("none", "off")
+AUTH_PASSWORD = "" if AUTH_DISABLED else _load_or_create_secret(
     ".panel_password", "PANEL_PASSWORD", lambda: secrets.token_urlsafe(12))
 app = Flask(__name__)
 app.secret_key = _load_or_create_secret(
@@ -345,7 +347,7 @@ def csrf_token() -> str:
 def require_auth():
     if request.endpoint in ("login", "static"):
         return None
-    if not session.get("logged_in"):
+    if not AUTH_DISABLED and not session.get("logged_in"):
         return redirect(url_for("login"))
     if request.method == "POST":
         if not secrets.compare_digest(request.form.get("csrf", ""),
@@ -378,6 +380,8 @@ LOGIN_HTML = """
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    if AUTH_DISABLED:
+        return redirect(url_for("index"))
     error = None
     if request.method == "POST":
         if secrets.compare_digest(request.form.get("password", ""),

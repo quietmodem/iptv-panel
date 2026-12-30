@@ -16,7 +16,8 @@ docker compose up -d
 
 浏览器打开 `http://NAS-IP:8999`。面板密码: 在 `docker-compose.yaml`
 里设置 `PANEL_PASSWORD`, 或不设置——首次启动自动生成并保存在
-`data/.panel_password` 文件里。脚本、配置、日志都在 `data/` 目录。
+`data/.panel_password` 文件里; 设为 `none` 则免登录 (仅限局域网)。
+脚本、配置、日志都在 `data/` 目录。
 
 ## 更新
 

@@ -12,7 +12,8 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - PANEL_DATA_DIR=/data
-      # 面板密码 (不设置则首次启动自动生成, 保存在 data/.panel_password)
+      # 面板密码 (不设置则首次启动自动生成, 保存在 data/.panel_password;
+      # 设为 none 免登录, 仅限局域网使用)
       # - PANEL_PASSWORD=改成你的密码
       # 端口健康检查: 脚本活着但端口无响应时自动重启 (0=关)
       # - PANEL_HEALTHCHECK=0
