@@ -1,0 +1,9 @@
+scripts/*
+!scripts/.gitkeep
+logs/*
+!logs/.gitkeep
+config.json
+.panel_password
+.panel_secret
+__pycache__/
+*.pyc

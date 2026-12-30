@@ -1,0 +1,24 @@
+services:
+  iptv-panel:
+    build: .
+    image: iptv-panel:local
+    container_name: iptv-panel
+    restart: unless-stopped
+    # 主机网络: 脚本端口修改实时生效, 无需逐个映射
+    network_mode: host
+    # 整个目录挂载: git pull 后重启容器即用新版 manager.py;
+    # scripts/ config.json logs/ 都在本目录, 迁移打包方便
+    volumes:
+      - ./:/app
+    working_dir: /app
+    environment:
+      - TZ=Asia/Shanghai
+      # 面板密码 (不设置则首次启动自动生成, 保存在 .panel_password)
+      # - PANEL_PASSWORD=改成你的密码
+      # 端口健康检查: 脚本活着但端口无响应时自动重启 (0=关)
+      # - PANEL_HEALTHCHECK=0
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
