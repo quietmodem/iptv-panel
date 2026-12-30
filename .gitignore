@@ -1,3 +1,4 @@
+data/
 scripts/*
 !scripts/.gitkeep
 logs/*

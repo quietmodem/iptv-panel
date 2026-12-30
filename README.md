@@ -6,30 +6,32 @@
 
 ## 部署
 
+镜像由 GitHub Actions 构建并推送到 GHCR, NAS 不用本地构建:
+
 ```bash
-git clone https://github.com/quietmodem/iptv-panel.git
-cd iptv-panel
-docker compose up -d --build
+mkdir iptv-panel && cd iptv-panel
+curl -O https://raw.githubusercontent.com/quietmodem/iptv-panel/main/docker-compose.yaml
+docker compose up -d
 ```
 
 浏览器打开 `http://NAS-IP:8999`。面板密码: 在 `docker-compose.yaml`
 里设置 `PANEL_PASSWORD`, 或不设置——首次启动自动生成并保存在
-`.panel_password` 文件里。
+`data/.panel_password` 文件里。脚本、配置、日志都在 `data/` 目录。
 
 ## 更新
 
 ```bash
-git pull
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
-`scripts/`、`config.json`、`logs/` 不进仓库, 更新不影响已有脚本和配置。
+`data/` 不进仓库也不进镜像, 更新不影响已有脚本和配置。
 
 ## 从旧版迁移
 
-把旧目录的 `scripts/`、`config.json`、`logs/` 拷进本目录, 停掉旧容器,
-再 `docker compose up -d --build`。旧配置兼容: 没有 `enabled` 字段的
-脚本开机自动启动; 在面板里手动停止的脚本, 重启面板后不会再被拉起。
+把旧目录的 `scripts/`、`config.json`、`logs/` 拷进 `data/` 目录,
+停掉旧容器, 再 `docker compose up -d`。旧配置兼容: 没有 `enabled`
+字段的脚本开机自动启动; 在面板里手动停止的脚本, 重启面板后不会再被拉起。
 
 ## 特性
 

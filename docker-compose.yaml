@@ -1,19 +1,18 @@
 services:
   iptv-panel:
-    build: .
-    image: iptv-panel:local
+    # 镜像由 GitHub Actions 构建并推送到 GHCR, NAS 只需拉取
+    image: ghcr.io/quietmodem/iptv-panel:latest
     container_name: iptv-panel
     restart: unless-stopped
     # 主机网络: 脚本端口修改实时生效, 无需逐个映射
     network_mode: host
-    # 整个目录挂载: git pull 后重启容器即用新版 manager.py;
-    # scripts/ config.json logs/ 都在本目录, 迁移打包方便
+    # 数据都在 ./data: scripts/ config.json logs/ 密码文件
     volumes:
-      - ./:/app
-    working_dir: /app
+      - ./data:/data
     environment:
       - TZ=Asia/Shanghai
-      # 面板密码 (不设置则首次启动自动生成, 保存在 .panel_password)
+      - PANEL_DATA_DIR=/data
+      # 面板密码 (不设置则首次启动自动生成, 保存在 data/.panel_password)
       # - PANEL_PASSWORD=改成你的密码
       # 端口健康检查: 脚本活着但端口无响应时自动重启 (0=关)
       # - PANEL_HEALTHCHECK=0

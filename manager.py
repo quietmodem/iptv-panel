@@ -22,8 +22,10 @@ import urllib.request
 
 from flask import Flask, redirect, render_template_string, request, session, url_for
 
-VERSION = "2.0"
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+VERSION = "2.1"
+# 数据目录: 镜像部署时 PANEL_DATA_DIR=/data (挂载卷), 本地运行默认脚本所在目录
+BASE_DIR = os.environ.get("PANEL_DATA_DIR") or os.path.dirname(os.path.abspath(__file__))
+os.makedirs(BASE_DIR, exist_ok=True)
 CONFIG_FILE = os.path.join(BASE_DIR, "config.json")
 SCRIPTS_DIR = os.path.join(BASE_DIR, "scripts")
 LOGS_DIR = os.path.join(BASE_DIR, "logs")
